@@ -27,9 +27,27 @@ from queries.warmups import q1_list_recipes, q2_filter_by_cuisine, q3_subclass_t
 
 def test_q1_list_recipes_returns_all_five(driver):
     """Replace this body with your own assertion(s)."""
-    pytest.fail("Not implemented — write your test here")
+    cypher = q1_list_recipes()
+
+    with driver.session() as session:
+        rows = list(session.run(cypher))
+
+    names = {row["name"] for row in rows}
+
+    assert len(rows) == 5
+    assert len(names) == 5
 
 
 def test_q3_traversal_picks_up_subclasses(driver):
     """Replace this body with your own assertion(s)."""
-    pytest.fail("Not implemented — write your test here")
+    cypher_direct, params_direct = q2_filter_by_cuisine("Chinese")
+    cypher_sub, params_sub = q3_subclass_traversal("Chinese")
+
+    with driver.session() as session:
+        direct_rows = list(session.run(cypher_direct, params_direct))
+        sub_rows = list(session.run(cypher_sub, params_sub))
+
+    direct_names = {row["name"] for row in direct_rows}
+    sub_names = {row["name"] for row in sub_rows}
+
+    assert len(sub_names) >= len(direct_names)
