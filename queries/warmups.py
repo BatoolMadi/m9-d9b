@@ -17,7 +17,10 @@ def q1_list_recipes() -> str:
     """
     # TODO: Return a Cypher string that matches every :Recipe and returns
     #       its name column.
-    return ""
+    return """
+    MATCH (r:Recipe)
+    RETURN r.name AS name
+    """
 
 
 def q2_filter_by_cuisine(cuisine_name: str) -> tuple[str, dict]:
@@ -31,7 +34,11 @@ def q2_filter_by_cuisine(cuisine_name: str) -> tuple[str, dict]:
     # TODO: Build a parameterized Cypher that joins :Recipe to :Cuisine via
     #       :OF_CUISINE and filters Cuisine.name to the $cuisine parameter.
     #       Return the query and {"cuisine": cuisine_name} together.
-    return "", {}
+    return """
+    MATCH (r:Recipe)-[:OF_CUISINE]->(c:Cuisine)
+    WHERE c.name = $cuisine
+    RETURN r.name AS name
+    """, {"cuisine": cuisine_name}
 
 
 def q3_subclass_traversal(cuisine_name: str) -> tuple[str, dict]:
@@ -47,4 +54,7 @@ def q3_subclass_traversal(cuisine_name: str) -> tuple[str, dict]:
     """
     # TODO: Use [:SUBCLASS_OF*0..] so a recipe's direct cuisine OR any
     #       ancestor cuisine can match the $cuisine parameter.
-    return "", {}
+    return """
+    MATCH (r:Recipe)-[:OF_CUISINE]->(:Cuisine)-[:SUBCLASS_OF*0..]->(:Cuisine {name: $cuisine})
+    RETURN r.name AS name
+    """, {"cuisine": cuisine_name}
